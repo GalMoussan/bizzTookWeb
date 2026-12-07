@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Users } from 'lucide-react'
 import { useAuth } from './context/AuthContext.jsx'
 import { CompletionProvider, useCompletion } from './context/CompletionContext.jsx'
@@ -10,7 +10,6 @@ import SaveIndicator from './components/SaveIndicator.jsx'
 import LoginScreen from './components/LoginScreen.jsx'
 import Stage1Discovery from './stages/Stage1Discovery.jsx'
 import Stage2SolutionSelection from './stages/Stage2SolutionSelection.jsx'
-import Stage3BpmnWorkflow from './stages/Stage3BpmnWorkflow.jsx'
 import Stage4DetailedSpec from './stages/Stage4DetailedSpec.jsx'
 import Stage5Delivery from './stages/Stage5Delivery.jsx'
 import {
@@ -20,6 +19,9 @@ import {
   STAGE_SPEC,
   STAGE_DELIVERY,
 } from './constants/stages.js'
+
+// bpmn-js is large; load the BPMN stage on demand.
+const Stage3BpmnWorkflow = lazy(() => import('./stages/Stage3BpmnWorkflow.jsx'))
 
 const STAGE_COMPONENTS = {
   [STAGE_DISCOVERY]: Stage1Discovery,
@@ -126,5 +128,9 @@ function ConnectedStageNav({ currentStage, onStageChange }) {
 function ActiveStage({ clientId, stage }) {
   const StageComponent = STAGE_COMPONENTS[stage]
   // Keyed by client + stage so local state never leaks between clients (B3).
-  return <StageComponent key={`${clientId}-${stage}`} clientId={clientId} />
+  return (
+    <Suspense fallback={null}>
+      <StageComponent key={`${clientId}-${stage}`} clientId={clientId} />
+    </Suspense>
+  )
 }

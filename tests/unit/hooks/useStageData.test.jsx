@@ -88,3 +88,20 @@ describe('useStageData', () => {
     expect(result.current.stageData).toEqual({ biz_age: 'שנה', biz_desc: 'חדש' })
   })
 })
+
+describe('readStageData / readScales', () => {
+  beforeEach(() => {
+    fakeApi.__reset()
+    saveQueue.__resetForTests()
+  })
+
+  it('flush pending writes before reading another stage', async () => {
+    const { readStageData, readScales } = await import('../../../src/hooks/useStageData.js')
+    const client = fakeApi.__seedClient()
+    saveQueue.scheduleField(client.id, 1, 'meeting_count', '7')
+    saveQueue.saveScaleNow(client.id, 'scale_ops', 2)
+
+    expect(await readStageData(client.id, 1)).toEqual({ meeting_count: '7' })
+    expect(await readScales(client.id)).toEqual({ scale_ops: 2 })
+  })
+})
