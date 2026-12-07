@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build / tooling outputs
+dist/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+supabase/.temp/
+supabase/.branches/
+
+# Environment — never commit secrets
+.env
+.env.*
+!.env.example
+
+# Client data — never commit
+*.db
+*.db-wal
+*.db-shm
+*.db.bak
+*.sqlite
+*.sqlite*
+exports/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
