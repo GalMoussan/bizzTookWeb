@@ -106,8 +106,8 @@ describe('Stage4DetailedSpec', () => {
     [{ solution_choice: 'Timeless' }, 'timeless'],
     [{ solution_choice: 'GWS Automations' }, 'gws'],
     [{ solution_choice: 'Agent/App' }, 'agent'],
-    [{ solution_choice: 'שילוב', primary_track: 'GWS Automations' }, 'gws'],
-    [{ solution_choice: 'שילוב', primary_track: 'Agent/App' }, 'agent'],
+    [{ solution_choice: 'שילוב', primary_track: 'gws' }, 'gws'],
+    [{ solution_choice: 'שילוב', primary_track: 'agent' }, 'agent'],
     [{ solution_choice: 'שילוב' }, 'timeless'],
     [{}, 'timeless'],
   ])('auto-selects the track from stage 2 %o → %s', async (stage2, expected) => {

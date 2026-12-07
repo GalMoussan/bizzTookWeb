@@ -123,9 +123,14 @@ const AGENT_SECTIONS = [
 
 const SECTIONS_BY_TRACK = { timeless: TIMELESS_SECTIONS, gws: GWS_SECTIONS, agent: AGENT_SECTIONS }
 
+const TRACK_VALUES = new Set(['timeless', 'gws', 'agent'])
+
 function trackFromSolution(stage2) {
   const choice = stage2.solution_choice || ''
-  if (choice === 'שילוב') return SOLUTION_TO_TRACK[stage2.primary_track] || 'timeless'
+  // Stage 2's שילוב dialog stores primary_track as the track value itself.
+  if (choice === 'שילוב') {
+    return TRACK_VALUES.has(stage2.primary_track) ? stage2.primary_track : 'timeless'
+  }
   return SOLUTION_TO_TRACK[choice] || 'timeless'
 }
 
