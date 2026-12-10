@@ -2,6 +2,19 @@ import { useId, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 
 export const LOGIN_NOT_ALLOWED = 'המשתמש לא מורשה. פנה למנהל המערכת.'
+export const LOGIN_INVITE_PENDING = 'ההזמנה עדיין לא אושרה. פתח את מייל ההזמנה ולחץ על הקישור שבו.'
+
+/**
+ * With sign-ups disabled, Supabase Auth answers a magic-link request with:
+ * - `otp_disabled` for an email that has no account (not invited),
+ * - `signup_disabled` for an invited account that has not accepted the invitation yet,
+ * - 429 when rate limited (its own message is shown).
+ */
+function loginErrorMessage(authError) {
+  if (authError.status === 429) return authError.message
+  if (authError.code === 'signup_disabled') return LOGIN_INVITE_PENDING
+  return LOGIN_NOT_ALLOWED
+}
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('')
@@ -21,9 +34,8 @@ export default function LoginScreen() {
         options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
       })
       if (authError) {
-        console.error('Magic link failed:', authError.message)
-        // Sign-ups are disabled: an unknown email is rejected by Supabase Auth.
-        setError(authError.status === 429 ? authError.message : LOGIN_NOT_ALLOWED)
+        console.error('Magic link failed:', authError.code ?? authError.message)
+        setError(loginErrorMessage(authError))
         return
       }
       setSent(true)

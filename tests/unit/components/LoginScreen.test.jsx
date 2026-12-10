@@ -45,13 +45,26 @@ describe('LoginScreen', () => {
   })
 
   it('shows the not-allowed message for an unknown email', async () => {
-    signIn.mockResolvedValue({ error: { status: 422, message: 'Signups not allowed for otp' } })
+    signIn.mockResolvedValue({
+      error: { status: 422, code: 'otp_disabled', message: 'Signups not allowed for otp' },
+    })
     await submitEmail('stranger@example.com')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(LOGIN_NOT_ALLOWED)
     expect(LOGIN_NOT_ALLOWED).toBe('המשתמש לא מורשה. פנה למנהל המערכת.')
     expect(screen.queryByText('נשלח קישור התחברות למייל שלך')).toBeNull()
     expect(screen.getByRole('button', { name: 'שלח קישור התחברות' })).toBeEnabled()
+  })
+
+  it('tells an invited user who has not accepted the invitation to open the invite email', async () => {
+    signIn.mockResolvedValue({
+      error: { status: 422, code: 'signup_disabled', message: 'Signups not allowed for this instance' },
+    })
+    await submitEmail('invited@example.com')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'ההזמנה עדיין לא אושרה. פתח את מייל ההזמנה ולחץ על הקישור שבו.',
+    )
   })
 
   it('shows the Supabase message when rate limited', async () => {
