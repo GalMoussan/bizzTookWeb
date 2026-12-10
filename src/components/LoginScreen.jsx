@@ -3,15 +3,16 @@ import { supabase } from '../lib/supabase.js'
 
 export const LOGIN_NOT_ALLOWED = 'המשתמש לא מורשה. פנה למנהל המערכת.'
 export const LOGIN_INVITE_PENDING = 'ההזמנה עדיין לא אושרה. פתח את מייל ההזמנה ולחץ על הקישור שבו.'
+export const LOGIN_RATE_LIMITED = 'נשלחו יותר מדי מיילים בזמן קצר. נסה שוב בעוד כשעה.'
 
 /**
  * With sign-ups disabled, Supabase Auth answers a magic-link request with:
  * - `otp_disabled` for an email that has no account (not invited),
  * - `signup_disabled` for an invited account that has not accepted the invitation yet,
- * - 429 when rate limited (its own message is shown).
+ * - 429 when too many emails/requests were sent (built-in sender: ~2 emails per hour).
  */
 function loginErrorMessage(authError) {
-  if (authError.status === 429) return authError.message
+  if (authError.status === 429) return LOGIN_RATE_LIMITED
   if (authError.code === 'signup_disabled') return LOGIN_INVITE_PENDING
   return LOGIN_NOT_ALLOWED
 }

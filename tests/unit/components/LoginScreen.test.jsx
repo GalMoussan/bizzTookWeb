@@ -67,10 +67,14 @@ describe('LoginScreen', () => {
     )
   })
 
-  it('shows the Supabase message when rate limited', async () => {
-    signIn.mockResolvedValue({ error: { status: 429, message: 'Email rate limit exceeded' } })
+  it('shows a Hebrew rate-limit message when Supabase refuses to send more email', async () => {
+    signIn.mockResolvedValue({
+      error: { status: 429, code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' },
+    })
     await submitEmail('dana@example.com')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Email rate limit exceeded')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'נשלחו יותר מדי מיילים בזמן קצר. נסה שוב בעוד כשעה.',
+    )
   })
 
   it('shows the not-allowed message when the request throws', async () => {
